@@ -12,7 +12,7 @@ This repository turns my research on **robot-mounted 3D scanning** into a fully 
 The work was presented as a poster at the **3D Metrology Conference (3DMC) 2024**:
 
 **Optimising Robot Scanning Strategy Based on Digital Simulation**
-*Prabjeet Kaur Gill, Peter Kinnell, Wen Claire Guo, Sina Akhbari*
+*Prabjeet Kaur Gill*
 Intelligent Automation Centre, Loughborough University
 
 ---
