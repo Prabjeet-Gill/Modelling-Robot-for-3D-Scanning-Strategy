@@ -7,12 +7,12 @@
 ![C++](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus)
 ![MATLAB](https://img.shields.io/badge/MATLAB-Robotics%20System%20Toolbox-0076A8)
 
-This repository turns my research on **robot-mounted 3D scanning** into a fully modelled robot cell. The work was first built in MATLAB, then moved to ROS 2 with MoveIt. Both versions are included so you can compare what each software stack can do.
+This repository turns my research on **robot-mounted 3D scanning** into a fully modelled robot cell. The work was first built in MATLAB, then moved to ROS 2 with MoveIt. Both versions are included so you can compare what each software stack can do. A lightweight **Python simulation** (no MATLAB or ROS needed) is also included for quickly previewing scan paths.
 
 The work was presented as a poster at the **3D Metrology Conference (3DMC) 2024**:
 
 **Optimising Robot Scanning Strategy Based on Digital Simulation**
-*Prabjeet Kaur Gill*
+*Prabjeet Kaur Gill, Peter Kinnell, Wen Claire Guo, Sina Akhbari*
 Intelligent Automation Centre, Loughborough University
 
 ---
@@ -31,7 +31,8 @@ Intelligent Automation Centre, Loughborough University
   - [6. Material-Aware Scan Strategy](#6-material-aware-scan-strategy)
 - [Sample Characterisation](#sample-characterisation)
 - [Results](#results)
-- [MATLAB vs ROS 2](#matlab-vs-ros-2)
+- [Python Simulation](#python-simulation)
+- [MATLAB vs ROS 2 vs Python](#matlab-vs-ros-2-vs-python)
 - [Repository Structure](#repository-structure)
 - [Getting Started](#getting-started)
 - [Future Work](#future-work)
@@ -187,18 +188,48 @@ On the **mirror-finish sample**, the optimised strategy gave a merged point clou
 
 ---
 
-## MATLAB vs ROS 2
+## Python Simulation
 
-Both implementations are kept so the differences are easy to see:
+> 📂 Full details, setup and development log: **[`python_sim/README.md`](python_sim/)**
 
-| | MATLAB | ROS 2 + MoveIt |
+A free, open-source version of the MATLAB simulation, built with the [Robotics Toolbox for Python](https://github.com/petercorke/robotics-toolbox-python) and the [Swift](https://github.com/jhavl/swift) browser viewer. It loads the same Inovo URDF with its real meshes and runs on any PC with Python, with no MATLAB licence or ROS install needed.
+
+It plans and animates three scan paths:
+
+| Script | Path | Scanner orientation |
 |---|---|---|
-| **Purpose** | Quick prototyping and analysis | Full robot modelling and real-world deployment |
-| **Robot model** | Imported URDF | URDF/XACRO with `robot_description` |
-| **IK / planning** | Robotics System Toolbox IK, scripted paths | MoveIt planners, planning scene, collision checking |
-| **Visualisation** | MATLAB figures | RViz with the MotionPlanning plugin |
-| **Hardware integration** | Limited | Native ROS 2 interfaces to robot and sensors |
-| **Languages** | MATLAB | Python and C++ |
+| `sim_hemisphere.py` | Rings of viewpoints over a dome around the sample, rising from 10° to 70°, plus a top view | Always aimed at the sample centre |
+| `sim_expanding_square.py` | Square spiral growing outwards | Straight down |
+| `sim_spiral.py` | Archimedean spiral, optionally climbing | Straight down |
+
+Main features:
+
+- **Inverse kinematics along the path.** Each solve is seeded with the previous pose, so the arm moves smoothly between viewpoints.
+- **Table collision checking.** Every link stays at least 7 cm above the table the robot is mounted on, and the elbow is kept above the shoulder so the arm works from above.
+- **3D animation** of the robot, the table and the sample, with markers on every waypoint.
+- **Joint angles exported to CSV** (degrees), in the same format as the waypoint arrays used on the real robot.
+
+```bash
+py -m pip install roboticstoolbox-python swift-sim
+cd python_sim
+python sim_hemisphere.py
+```
+
+---
+
+## MATLAB vs ROS 2 vs Python
+
+All three implementations are kept so the differences are easy to see:
+
+| | MATLAB | ROS 2 + MoveIt | Python (Robotics Toolbox) |
+|---|---|---|---|
+| **Purpose** | Quick prototyping and analysis | Full robot modelling and real-world deployment | Free, lightweight path preview |
+| **Robot model** | Imported URDF | URDF/XACRO with `robot_description` | Same URDF, loaded with its meshes |
+| **IK / planning** | Robotics System Toolbox IK, scripted paths | MoveIt planners, planning scene, collision checking | `ikine_LM` IK along scripted paths, table collision check |
+| **Visualisation** | MATLAB figures | RViz with the MotionPlanning plugin | Swift (in the web browser) |
+| **Hardware integration** | Limited | Native ROS 2 interfaces to robot and sensors | Exports joint angles for the robot scripts |
+| **Languages** | MATLAB | Python and C++ | Python |
+| **Licence / install** | Paid MATLAB licence | Ubuntu + ROS 2 | Free, runs on Windows/macOS/Linux |
 
 ---
 
@@ -214,6 +245,12 @@ Both implementations are kept so the differences are easy to see:
 │       ├── inovo_description/   # URDF/XACRO for inovoRobot + Polyga V1 scanner
 │       ├── inovo_moveit_config/ # MoveIt configuration
 │       └── scan_planner/        # Python/C++ nodes: movement + material-aware strategy
+├── python_sim/              # Python simulation: hemisphere, square and spiral paths
+│   ├── README.md                # Setup and development log
+│   ├── inovo_sim.py             # Shared IK, table collision and animation code
+│   ├── sim_*.py                 # One script per scan path
+│   ├── inovo_990mm_fixed.urdf   # Robot model with local mesh paths
+│   └── visual/, collision/      # Robot meshes
 ├── scanner/                 # Polyga SDK default scan settings
 ├── docs/
 │   └── images/              # Figures used in this README
@@ -256,6 +293,16 @@ ros2 launch inovo_moveit_config demo.launch.py
 ### Run the MATLAB version
 
 Open MATLAB in the `matlab/` folder and run the main path-planning script.
+
+### Run the Python simulation
+
+See [`python_sim/README.md`](python_sim/) for full setup. In short:
+
+```bash
+py -m pip install roboticstoolbox-python swift-sim
+cd python_sim
+python sim_hemisphere.py   # or sim_expanding_square.py / sim_spiral.py
+```
 
 ---
 
