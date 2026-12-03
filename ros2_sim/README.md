@@ -1,27 +1,5 @@
 # Inovo Scan Simulation – ROS 2 + RViz
 
-ROS 2 version of the Inovo 990 mm digital twin. The arm is mounted on a table,
-with or without a **Polyga Compact S1** structured-light scanner on its
-flange, and runs one of three scan paths in **RViz**:
-
-- **Hemisphere** – a dome of viewpoints around an object, always aimed at
-  its centre
-- **Expanding square** – a square spiral growing outwards, looking down
-- **Spiral** – an Archimedean spiral outwards, looking down
-
-It is a direct port of the Python (Robotics Toolbox + Swift) simulation in
-this repo. It uses the same planning rules, table collision checks and
-comparison metrics, so results from the two can be compared side by side. It
-was developed and tested on **[The Construct](https://app.theconstructsim.com)**
-(ROS 2 Humble) and needs no MoveIt or extra installs.
-
-<p align="center">
-  <img src="docs/images/inovo_ros2_hemisphere.png" alt="Hemisphere scan with the Polyga scanner in RViz" width="720">
-  <br><em>Hemisphere scan with the Polyga Compact S1: rings of viewpoints (blue) around the object (yellow) on the table</em>
-</p>
-
----
-
 ## Contents
 
 - [Features](#features)
@@ -155,6 +133,21 @@ Path sizes, positions and point counts are set in
 
 ## The three scan paths
 
+ROS 2 version of the Inovo 990 mm digital twin. The arm is mounted on a table,
+with or without a **Polyga Compact S1** structured-light scanner on its
+flange, and runs one of three scan paths in **RViz**:
+
+- **Hemisphere** – a dome of viewpoints around an object, always aimed at
+  its centre
+- **Expanding square** – a square spiral growing outwards, looking down
+- **Spiral** – an Archimedean spiral outwards, looking down
+
+It is a direct port of the Python (Robotics Toolbox + Swift) simulation in
+this repo. It uses the same planning rules, table collision checks and
+comparison metrics, so results from the two can be compared side by side. It
+was developed and tested on **[The Construct](https://app.theconstructsim.com)**
+(ROS 2 Humble) and needs no MoveIt or extra installs.
+
 ### Hemisphere
 The scanner moves over four rings of viewpoints (10°, 30°, 50° and 70°
 above horizontal) over a 180° sweep around the object, then finishes with a
@@ -163,7 +156,10 @@ from the scanner's 220 mm working distance. The scanner stays level, with
 the cameras side by side, and each ring runs the opposite way to the one
 before so the arm never has to jump back across.
 
-*(Image at the top of this page.)*
+<p align="center">
+  <img src="images/inovo_ros2_hemisphere.png" alt="Hemisphere scan with the Polyga scanner in RViz" width="720">
+  <br><em>Hemisphere scan with the Polyga Compact S1: rings of viewpoints (blue) around the object (yellow) on the table</em>
+</p>
 
 ### Expanding square
 A square spiral grows outwards from the centre point: each pair of sides is
@@ -171,7 +167,7 @@ A square spiral grows outwards from the centre point: each pair of sides is
 down at a flat sample on the table.
 
 <p align="center">
-  <img src="docs/images/inovo_ros2_square.png" alt="Expanding square scan with the Polyga scanner in RViz" width="720">
+  <img src="images/inovo_ros2_square.png" alt="Expanding square scan with the Polyga scanner in RViz" width="720">
   <br><em>Expanding square: the scanner traces the square spiral (blue), looking straight down, with the green beam showing its focus point</em>
 </p>
 
@@ -181,7 +177,7 @@ straight down. Set `rise_per_turn` in `config/scan_paths.yaml` to turn it
 into a rising cone.
 
 <p align="center">
-  <img src="docs/images/inovo_ros2_spiral.png" alt="Spiral scan with the Polyga scanner in RViz" width="720">
+  <img src="images/inovo_ros2_spiral.png" alt="Spiral scan with the Polyga scanner in RViz" width="720">
   <br><em>Spiral: 300 waypoints in a 4-turn spiral, scanner looking straight down</em>
 </p>
 
@@ -300,7 +296,7 @@ inovo_scan_sim/
 ├── urdf/inovo_990mm.urdf         # Inovo arm with package:// mesh paths
 ├── meshes/visual/                # .dae meshes + textures
 ├── meshes/collision/             # J5_collision.stl
-├── docs/images/                  # screenshots used in this README
+├── images/                       # screenshots used in this README
 ├── inovo_scan_sim/
 │   ├── description.py            # URDF builder: arm + table (+ scanner)
 │   ├── kinematics.py             # FK, Jacobian, damped least-squares IK
