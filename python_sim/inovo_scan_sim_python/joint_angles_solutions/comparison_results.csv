@@ -1,0 +1,10 @@
+date_time,run,tool,waypoints_planned,waypoints_reached,waypoints_skipped,reach_rate_%,ik_time_s,ik_attempts,motion_time_s,total_joint_travel_deg,max_joint_step_deg,viewpoint_path_length_m,flange_path_length_m,min_arm_gap_to_table_mm,min_tool_gap_to_table_mm,frames_too_close_to_table
+2026-12-02 08:15:06,sim_expanding_square_scanner,Polyga Compact S1 scanner,169,169,0,100.0,0.13,175,10.5,720.2,1.6,1.68,1.68,260.2,219.9,0
+2026-12-03 13:45:46,sim_expanding_square,Bare flange (no scanner),169,169,0,100.0,0.15,172,10.5,736.8,1.6,1.68,1.68,260.2,,0
+2026-12-03 13:46:09,sim_expanding_square_scanner,Polyga Compact S1 scanner,169,169,0,100.0,0.14,183,10.5,720.4,1.6,1.68,1.68,260.2,219.8,0
+2026-12-03 16:46:16,sim_expanding_square_scanner,Polyga Compact S1 scanner,169,169,0,100.0,0.12,172,10.5,720.2,1.6,1.68,1.68,260.2,219.9,0
+2026-12-03 16:47:49,sim_expanding_square,Bare flange (no scanner),169,169,0,100.0,0.16,174,10.5,737.2,1.6,1.68,1.681,260.2,,0
+2026-12-03 16:49:06,sim_hemisphere_scanner,Polyga Compact S1 scanner,77,77,0,100.0,0.07,87,19.1,2497.7,23.7,2.263,3.99,167.2,100.7,0
+2026-12-03 16:50:42,sim_hemisphere,Bare flange (no scanner),77,77,0,100.0,0.06,80,16.8,2016.1,39.6,2.057,2.057,134.6,,0
+2026-12-03 16:52:22,sim_spiral,Bare flange (no scanner),300,300,0,100.0,0.18,304,17.5,1109.7,3.1,2.53,2.53,260.2,,0
+2026-12-03 16:53:32,sim_spiral_scanner,Polyga Compact S1 scanner,300,300,0,100.0,0.2,307,17.5,1098.2,3.1,2.53,2.53,260.2,219.7,0
