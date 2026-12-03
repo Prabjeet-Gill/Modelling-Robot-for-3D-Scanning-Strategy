@@ -7,7 +7,7 @@
 ![C++](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus)
 ![MATLAB](https://img.shields.io/badge/MATLAB-Robotics%20System%20Toolbox-0076A8)
 
-This repository turns my research on **robot-mounted 3D scanning** into a fully modelled robot cell. The work was first built in MATLAB, then moved to ROS 2 with MoveIt. Both versions are included so you can compare what each software stack can do. A lightweight **Python simulation** (no MATLAB or ROS needed) is also included for quickly previewing scan paths.
+This repository turns my research on **robot-mounted 3D scanning** into a fully modelled robot cell. The work was first built in MATLAB, then moved to ROS 2 with MoveIt. Both versions are included so you can compare what each software stack can do. A lightweight **Python simulation** (no MATLAB or ROS needed) is also included for quickly previewing scan paths, along with a **ROS 2 + RViz scan simulation** of the arm with the Polyga scanner, which runs in the browser on [The Construct](https://app.theconstructsim.com).
 
 The work was presented as a poster at the **3D Metrology Conference (3DMC) 2024**:
 
@@ -32,6 +32,7 @@ Intelligent Automation Centre, Loughborough University
 - [Sample Characterisation](#sample-characterisation)
 - [Results](#results)
 - [Python Simulation](#python-simulation)
+- [ROS 2 Scan Simulation (RViz)](#ros-2-scan-simulation-rviz)
 - [MATLAB vs ROS 2 vs Python](#matlab-vs-ros-2-vs-python)
 - [Repository Structure](#repository-structure)
 - [Getting Started](#getting-started)
@@ -64,6 +65,7 @@ The individual scans are aligned, segmented and layered into one complete point 
 - 📷 **Default Polyga SDK scan profile** (shutter mode, brightness, filtering)
 - ☁️ **Point cloud alignment and merging** with CloudCompare
 - 🧠 **Material-aware scan planning**: number of scans chosen by surface finish
+- 🛰️ **ROS 2 + RViz scan simulation** (`inovo_scan_sim`): hemisphere, expanding-square and spiral paths, with or without the scanner, with table collision checking, runnable on The Construct
 
 ---
 
@@ -224,19 +226,64 @@ python sim_hemisphere.py
 
 ---
 
+## ROS 2 Scan Simulation (RViz)
+
+> 📂 Full details, setup on The Construct and results: **[`ros2_ws/src/inovo_scan_sim/README.md`](ros2_ws/src/inovo_scan_sim/)**
+
+A ROS 2 port of the Python simulation. The Inovo arm is mounted on a table, with or without the **Polyga Compact S1** scanner on its flange, and runs one of three scan paths in **RViz**. It uses the same planning rules, table collision checks and comparison metrics as the Python version, and gives identical results. IK is plain numpy, read from the URDF, so it needs **no MoveIt or extra installs**. It was developed and tested on **[The Construct](https://app.theconstructsim.com)** (ROS 2 Humble) and also works on Jazzy.
+
+<p align="center">
+  <img src="ros2_ws/src/inovo_scan_sim/images/inovo_ros2_hemisphere.png" alt="Hemisphere scan with the Polyga scanner in RViz" width="620">
+  <br><em>Hemisphere scan in RViz: rings of viewpoints (blue) around the sample (yellow), with the scanner held at its 220 mm working distance</em>
+</p>
+
+<p align="center">
+  <img src="ros2_ws/src/inovo_scan_sim/images/inovo_ros2_square.png" alt="Expanding square scan in RViz" height="260">
+  &nbsp;&nbsp;
+  <img src="ros2_ws/src/inovo_scan_sim/images/inovo_ros2_spiral.png" alt="Spiral scan in RViz" height="260">
+  <br><em>Expanding square (left) and spiral (right), with the scanner looking straight down at a flat sample</em>
+</p>
+
+Main features:
+
+- **Scanner in the robot description.** The Polyga housing, lenses, projector and focus beam are URDF links, with a `scanner_tcp` frame at the focus point. The table is part of the model too.
+- **Paths planned for the scanner's focus point.** The planner works out the flange pose needed to hold the scanner at its working distance and viewing direction.
+- **Table collision checking** for the arm (≥ 7 cm clearance) and all 8 scanner corners (≥ 2 cm), plus an elbow-up rule.
+- **With / without scanner comparison.** Every run adds a row of metrics to `comparison_results.csv`: reach rate, joint travel, largest joint step, flange path length and clearances.
+
+| Launch argument | Values |
+|---|---|
+| `path` | `hemisphere`, `square`, `spiral` |
+| `scanner` | `true` (Polyga fitted) / `false` (bare flange) |
+| `scanner_model` | `"Compact S1"` (default), `"Compact C210"`, `"Compact L6"`, … |
+| `loop` | `true` to repeat the motion |
+
+```bash
+cd ~/ros2_ws
+colcon build --packages-select inovo_scan_sim
+source install/setup.bash
+ros2 launch inovo_scan_sim scan_sim.launch.py path:=hemisphere scanner:=true
+```
+
+On The Construct, RViz opens in the **Graphical Tools** window.
+
+**Effect of the scanner (hemisphere path):** fitting the scanner almost doubles the flange path (2.06 m → 3.99 m) and adds about 23% more joint travel. Holding the scanner at its working distance means the wrist has to swing a 388 mm lever arm around the sample. For the downward-looking square and spiral paths, the motion is almost identical with or without the scanner.
+
+---
+
 ## MATLAB vs ROS 2 vs Python
 
 All three implementations are kept so the differences are easy to see:
 
-| | MATLAB | ROS 2 + MoveIt | Python (Robotics Toolbox) |
-|---|---|---|---|
-| **Purpose** | Quick prototyping and analysis | Full robot modelling and real-world deployment | Free, lightweight path preview |
-| **Robot model** | Imported URDF | URDF/XACRO with `robot_description` | Same URDF, loaded with its meshes |
-| **IK / planning** | Robotics System Toolbox IK, scripted paths | MoveIt planners, planning scene, collision checking | `ikine_LM` IK along scripted paths, table collision check |
-| **Visualisation** | MATLAB figures | RViz with the MotionPlanning plugin | Swift (in the web browser) |
-| **Hardware integration** | Limited | Native ROS 2 interfaces to robot and sensors | Exports joint angles for the robot scripts |
-| **Languages** | MATLAB | Python and C++ | Python |
-| **Licence / install** | Paid MATLAB licence | Ubuntu + ROS 2 | Free, runs on Windows/macOS/Linux |
+| | MATLAB | ROS 2 + MoveIt | ROS 2 scan sim (`inovo_scan_sim`) | Python (Robotics Toolbox) |
+|---|---|---|---|---|
+| **Purpose** | Quick prototyping and analysis | Full robot modelling and real-world deployment | Scan-path simulation in RViz, with or without the scanner | Free, lightweight path preview |
+| **Robot model** | Imported URDF | URDF/XACRO with `robot_description` | URDF + table + Polyga scanner links, via `robot_state_publisher` | Same URDF, loaded with its meshes |
+| **IK / planning** | Robotics System Toolbox IK, scripted paths | MoveIt planners, planning scene, collision checking | Numpy damped least-squares IK along scripted paths, table collision check for arm and scanner | `ikine_LM` IK along scripted paths, table collision check |
+| **Visualisation** | MATLAB figures | RViz with the MotionPlanning plugin | RViz (RobotModel + markers) | Swift (in the web browser) |
+| **Hardware integration** | Limited | Native ROS 2 interfaces to robot and sensors | Publishes `/joint_states`; exports joint angles | Exports joint angles for the robot scripts |
+| **Languages** | MATLAB | Python and C++ | Python | Python |
+| **Licence / install** | Paid MATLAB licence | Ubuntu + ROS 2 | Any ROS 2 Humble/Jazzy, including The Construct in the browser | Free, runs on Windows/macOS/Linux |
 
 ---
 
@@ -251,7 +298,12 @@ All three implementations are kept so the differences are easy to see:
 │   └── src/
 │       ├── inovo_description/   # URDF/XACRO for inovoRobot + Polyga V1 scanner
 │       ├── inovo_moveit_config/ # MoveIt configuration
-│       └── scan_planner/        # Python/C++ nodes: movement + material-aware strategy
+│       ├── scan_planner/        # Python/C++ nodes: movement + material-aware strategy
+│       └── inovo_scan_sim/      # ROS 2 + RViz scan simulation (with/without scanner)
+│           ├── README.md            # Setup on The Construct, results
+│           ├── launch/, config/, rviz/, urdf/, meshes/
+│           ├── inovo_scan_sim/      # Planner, IK, paths and ROS 2 node
+│           └── images/              # RViz screenshots
 ├── python_sim/              # Python simulation: hemisphere, square and spiral paths
 │   ├── README.md                # Setup and development log
 │   ├── inovo_sim.py             # Shared IK, table collision and animation code
@@ -266,8 +318,6 @@ All three implementations are kept so the differences are easy to see:
 ---
 
 ## Getting Started
-
-> ⚠️ *Adjust the ROS 2 distro and package names to match your setup.*
 
 ### Prerequisites
 
@@ -295,6 +345,19 @@ ros2 launch inovo_description display.launch.py
 # Launch MoveIt with RViz
 ros2 launch inovo_moveit_config demo.launch.py
 ```
+
+### Run the ROS 2 scan simulation
+
+See [`ros2_ws/src/inovo_scan_sim/README.md`](ros2_ws/src/inovo_scan_sim/) for the full walkthrough on The Construct. In short:
+
+```bash
+cd ~/ros2_ws
+colcon build --packages-select inovo_scan_sim
+source install/setup.bash
+ros2 launch inovo_scan_sim scan_sim.launch.py path:=hemisphere scanner:=true
+```
+
+> On The Construct, build this package **without** `--symlink-install`, which fails there with `option --editable not recognized`.
 
 ### Run the MATLAB version
 
