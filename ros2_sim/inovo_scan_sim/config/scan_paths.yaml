@@ -1,0 +1,36 @@
+# Path settings for scan_path_node (metres / degrees).
+# Same defaults as the Python (Robotics Toolbox) version.
+# Edit, then re-run the launch file (rebuild first unless you built with
+# --symlink-install).
+scan_path_node:
+  ros__parameters:
+    show_beam: true
+    results_dir: "~/ros2_ws/scan_results"
+
+    hemisphere:
+      object_xy: [0.50, 0.0]
+      object_size: [0.10, 0.10, 0.20]
+      look_at_height: 0.10      # aim / focus point above the table
+      radius: 0.20              # bare flange only: flange distance to aim point
+      elevations: [10.0, 30.0, 50.0, 70.0]
+      az_start: -90.0           # 0 = far side of the object from the robot
+      az_end: 90.0
+      points_per_ring: 19
+      include_top: true
+
+    square:
+      centre_xy: [0.45, 0.0]
+      height_above_table: 0.30  # bare flange only
+      focus_height: 0.0         # scanner only: height of the scanned surface
+      step: 0.03
+      num_sides: 14
+      point_spacing: 0.01
+
+    spiral:
+      centre_xy: [0.45, 0.0]
+      height_above_table: 0.30  # bare flange only
+      focus_height: 0.0         # scanner only
+      max_radius: 0.20
+      turns: 4.0
+      rise_per_turn: 0.0
+      num_points: 300
